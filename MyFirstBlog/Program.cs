@@ -1,48 +1,33 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using MyFirstBlog.Helpers;
 using MyFirstBlog.Services;
-
-var  MyAllowLocalhostOrigins = "_myAllowLocalhostOrigins";
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var services = builder.Services;
-var env = builder.Environment;
+// Use in-memory database
+// builder.Services.AddDbContext<DataContext>(options =>
+   // options.UseInMemoryDatabase("MyFirstBlogDummyDb"));
 
-// Add services to the container.
+// Register services
+builder.Services.AddScoped<IPostService, PostService>();
 
-services.AddDbContext<DataContext>();
-
-services.AddCors(policyBuilder => {
-    policyBuilder.AddPolicy( MyAllowLocalhostOrigins,
-        policy => {
-            policy.WithOrigins("http://localhost:3000").AllowAnyHeader().AllowAnyMethod();
-        });
-});
-
-services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-services.AddEndpointsApiExplorer();
-services.AddSwaggerGen();
-
-services.AddScoped<IPostService, PostService>();
+// Add controllers and Swagger
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-var scope = app.Services.CreateScope();
-await DatabaseHelper.ManageMigrationsAsync(scope.ServiceProvider);
+// No migrations needed for in-memory DB
 
-// Configure the HTTP request pipeline.
-if (env.IsDevelopment())
+// Middleware pipeline
+if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
-
-    app.UseCors(MyAllowLocalhostOrigins);
-}
-
-if (env.IsProduction())
-{
-    app.UseHttpsRedirection();
 }
 
 app.UseAuthorization();
