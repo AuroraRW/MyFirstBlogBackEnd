@@ -1,34 +1,34 @@
-namespace MyFirstBlog.Controllers;
-
 using Microsoft.AspNetCore.Mvc;
 using MyFirstBlog.Dtos;
 using MyFirstBlog.Services;
+using System.Collections.Generic;
 
-[ApiController]
-[Route("posts")]
+namespace MyFirstBlog.Controllers
+{
+    [ApiController]
+    [Route("posts")]
+    public class PostsController : ControllerBase
+    {
+        private readonly PostService _postService;
 
-public class PostsController : ControllerBase {
-    private IPostService _postService;
-
-    public PostsController(IPostService postService) {
-        _postService = postService;
-    }
-
-    // Get /posts
-    [HttpGet]
-    public IEnumerable<PostDto> GetPosts() {
-        return _postService.GetPosts();
-    }
-
-    // Get /posts/:slug
-    [HttpGet("{slug}")]
-    public ActionResult<PostDto> GetPost(string slug) {
-        var post = _postService.GetPost(slug);
-
-        if (post is null) {
-            return NotFound();
+        public PostsController(PostService postService)
+        {
+            _postService = postService;
         }
 
-        return post;
+        [HttpPost]
+        public IActionResult CreatePost([FromBody] CreatePostDto dto)
+        {
+            if (string.IsNullOrWhiteSpace(dto.Title))
+            {
+                return BadRequest(new Dictionary<string, List<string>>
+                {
+                    { "errors", new List<string> { "Title cannot be blank" } }
+                });
+            }
+
+            var post = _postService.CreatePost(dto);
+            return Created("", new Dictionary<string, PostDto> { { "post", post } });
+        }
     }
 }
