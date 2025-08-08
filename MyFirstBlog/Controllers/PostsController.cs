@@ -20,15 +20,15 @@ public class PostsController : ControllerBase {
         return _postService.GetPosts();
     }
 
-    // Get /posts/:slug
+     // Get /posts/:slug
     [HttpGet("{slug}")]
-    public ActionResult<PostDto> GetPost(string slug) {
+    public ActionResult<PostDto> GetPost(string slug)
+    {
         var post = _postService.GetPost(slug);
-
-        if (post is null) {
+        if (post == null)
+        {
             return NotFound();
         }
-
         return post;
     }
 
@@ -39,7 +39,7 @@ public ActionResult<object> Create([FromBody] CreatePostRequest req)
     {
         return BadRequest(new ErrorResponse(new[] { "Title cannot be blank" }));
     }
-    
+
     var created = _postService.CreatePost(req.title!, req.description ?? string.Empty);
     var body = new PostResponse(new PostBody(created.Title, created.Body));
     return Created(string.Empty, body);

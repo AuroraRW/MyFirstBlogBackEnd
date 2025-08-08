@@ -15,7 +15,11 @@ public class DataContext : DbContext
 
     protected override void OnConfiguring(DbContextOptionsBuilder options)
     {
-        options.UseNpgsql(ConnectionHelper.GetConnectionString(Configuration));
+// Only configure Npgsql if options were not configured by DI
+        if (!options.IsConfigured)
+        {
+            options.UseNpgsql(ConnectionHelper.GetConnectionString(Configuration));
+        }    
     }
 
     public DbSet<Post> Posts { get; set; }
