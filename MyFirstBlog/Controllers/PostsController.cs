@@ -14,13 +14,13 @@ public class PostsController : ControllerBase {
         _postService = postService;
     }
 
-    // Get /posts
+    // GET /posts
     [HttpGet]
     public IEnumerable<PostDto> GetPosts() {
         return _postService.GetPosts();
     }
 
-    // Get /posts/:slug
+    // GET /posts/:slug
     [HttpGet("{slug}")]
     public ActionResult<PostDto> GetPost(string slug) {
         var post = _postService.GetPost(slug);
@@ -30,5 +30,17 @@ public class PostsController : ControllerBase {
         }
 
         return post;
+    }
+
+    // POST /posts
+    [HttpPost]
+    public ActionResult CreatePost(CreatePostDto createPostDto) {
+        if (string.IsNullOrWhiteSpace(createPostDto.Title)) {
+            return BadRequest(new { errors = new[] { "Title cannot be blank" } });
+        }
+
+        var created = _postService.CreatePost(createPostDto);
+
+        return StatusCode(201, new { post = new { created.Title, created.Description } });
     }
 }
