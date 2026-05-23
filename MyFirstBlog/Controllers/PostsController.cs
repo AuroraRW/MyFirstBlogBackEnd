@@ -41,6 +41,6 @@ public class PostsController : ControllerBase {
 
         var created = _postService.CreatePost(createPostDto);
 
-        return StatusCode(201, new { post = new { created.Title, created.Description } });
+        return StatusCode(201, new { post = new { created.Title, created.Description, created.Slug } });
     }
 }

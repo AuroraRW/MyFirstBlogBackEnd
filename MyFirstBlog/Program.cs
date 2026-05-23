@@ -20,9 +20,7 @@ services.AddCors(policyBuilder => {
 });
 
 services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-services.AddEndpointsApiExplorer();
-services.AddSwaggerGen();
+services.AddOpenApi();
 
 services.AddScoped<IPostService, PostService>();
 
@@ -34,8 +32,7 @@ await DatabaseHelper.ManageMigrationsAsync(scope.ServiceProvider);
 // Configure the HTTP request pipeline.
 if (env.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+    app.MapOpenApi();
 
     app.UseCors(MyAllowLocalhostOrigins);
 }

@@ -57,7 +57,7 @@ public class PostService : IPostService
 
     private Post getPost(string slug)
     {
-        return _context.Posts.Where(a => a.Slug == slug.ToString()).SingleOrDefault();
+        return _context.Posts.Where(a => a.Slug == slug.ToString()).FirstOrDefault();
     }
 
     private string GenerateSlug(string title)
