@@ -28,6 +28,34 @@ namespace MyFirstBlogTests {
             Assert.That(createdResult, Is.Not.Null);
             Assert.That(createdResult!.StatusCode, Is.EqualTo(201));
         }
+
+        [Test]
+        public void CreatePost_WithBlankTitle_Returns400() {
+            var request = new PostDto {
+                Title = "",
+                Body = "some content"
+            };
+
+            var result = _controller.CreatePost(request);
+
+            var badRequestResult = result.Result as BadRequestObjectResult;
+            Assert.That(badRequestResult, Is.Not.Null);
+            Assert.That(badRequestResult!.StatusCode, Is.EqualTo(400));
+        }
+
+        [Test]
+        public void CreatePost_WithBlankBody_Returns400() {
+            var request = new PostDto {
+                Title = "some title",
+                Body = ""
+            };
+
+            var result = _controller.CreatePost(request);
+
+            var badRequestResult = result.Result as BadRequestObjectResult;
+            Assert.That(badRequestResult, Is.Not.Null);
+            Assert.That(badRequestResult!.StatusCode, Is.EqualTo(400));
+        }
     }
 
     public class FakePostService : IPostService {
