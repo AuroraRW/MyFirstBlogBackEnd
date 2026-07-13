@@ -31,4 +31,11 @@ public class PostsController : ControllerBase {
 
         return post;
     }
+
+    // Post /posts
+    [HttpPost]
+    public ActionResult<PostDto> CreatePost(PostDto request) {
+        var post = _postService.CreatePost(request);
+        return new CreatedResult($"/posts/{post.Slug}", post);
+    }
 }
