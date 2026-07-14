@@ -9,6 +9,7 @@ public interface IPostService
 {
     IEnumerable<PostDto> GetPosts();
     PostDto GetPost(String slug);
+    void CreatePost(CreatePost PostBody);
 }
 
 public class PostService : IPostService
@@ -32,6 +33,17 @@ public class PostService : IPostService
 
     private Post getPost(string slug)
     {
-        return _context.Posts.Where(a=>a.Slug==slug.ToString()).SingleOrDefault();
+        return _context.Posts
+            .Where(a => a.Slug == slug)
+            .SingleOrDefault();
+    }
+
+    public void CreatePost(CreatePost PostBody)
+    {
+        Post post = new Post();
+        post.Title = PostBody.title;
+        post.Slug = PostBody.description;
+        _context.Posts.Add(post);
+        _context.SaveChanges();
     }
 }

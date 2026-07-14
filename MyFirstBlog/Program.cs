@@ -1,44 +1,58 @@
-using MyFirstBlog.Helpers;
+﻿using MyFirstBlog.Helpers;
 using MyFirstBlog.Services;
 
-var  MyAllowLocalhostOrigins = "_myAllowLocalhostOrigins";
-
 var builder = WebApplication.CreateBuilder(args);
-
 var services = builder.Services;
 var env = builder.Environment;
 
-// Add services to the container.
-
+// --------------------
+// DB + Services
+// --------------------
 services.AddDbContext<DataContext>();
+services.AddScoped<IPostService, PostService>();
 
-services.AddCors(policyBuilder => {
-    policyBuilder.AddPolicy( MyAllowLocalhostOrigins,
-        policy => {
-            policy.WithOrigins("http://localhost:3000").AllowAnyHeader().AllowAnyMethod();
-        });
+// --------------------
+// CORS (FIXED - SINGLE SOURCE OF TRUTH)
+// --------------------
+services.AddCors(options =>
+{
+    options.AddPolicy("AllowFrontend", policy =>
+    {
+        policy
+            .WithOrigins("http://localhost:3000")
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
 });
 
+// --------------------
+// Controllers + Swagger
+// --------------------
 services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 services.AddEndpointsApiExplorer();
 services.AddSwaggerGen();
 
-services.AddScoped<IPostService, PostService>();
-
 var app = builder.Build();
 
-var scope = app.Services.CreateScope();
-await DatabaseHelper.ManageMigrationsAsync(scope.ServiceProvider);
+// --------------------
+// DB MIGRATION
+// --------------------
+using (var scope = app.Services.CreateScope())
+{
+    await DatabaseHelper.ManageMigrationsAsync(scope.ServiceProvider);
+}
 
-// Configure the HTTP request pipeline.
+// --------------------
+// PIPELINE ORDER (IMPORTANT)
+// --------------------
 if (env.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
-
-    app.UseCors(MyAllowLocalhostOrigins);
 }
+
+// ⚠️ CORS MUST BE HERE (before auth/controllers)
+app.UseCors("AllowFrontend");
 
 if (env.IsProduction())
 {

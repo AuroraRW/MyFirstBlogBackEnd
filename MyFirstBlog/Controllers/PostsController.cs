@@ -31,4 +31,32 @@ public class PostsController : ControllerBase {
 
         return post;
     }
+
+    
+    // Create /posts/
+    [HttpPost("/posts/")]
+    public IActionResult CreatePost([FromBody] CreatePost PostBody)
+    {
+        //validation check
+        List<string> errors = new List<string>();
+
+        if (PostBody.title == null || PostBody.title.Length == 0) {
+            errors.Add("Title cannot be blank");
+        }
+        if (PostBody.description == null || PostBody.description.Length == 0) {
+            errors.Add("Description cannot be blank");
+        }
+
+        if (errors.Count > 0)
+        {
+            ErrorResponse errorResponse = new ErrorResponse();
+            errorResponse.errors = errors;
+            return BadRequest(errorResponse);
+        }
+
+        _postService.CreatePost(PostBody);
+        CreatePostResponse PostResponse = new CreatePostResponse();
+        PostResponse.post = PostBody;
+        return CreatedAtAction(nameof(CreatePost), PostResponse);
+    }
 }
