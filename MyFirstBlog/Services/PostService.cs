@@ -8,7 +8,8 @@ using MyFirstBlog.Dtos;
 public interface IPostService
 {
     IEnumerable<PostDto> GetPosts();
-    PostDto GetPost(String slug);
+    PostDto GetPost(string slug);
+    PostDto CreatePost(CreatePostDto dto);
 }
 
 public class PostService : IPostService
@@ -32,6 +33,23 @@ public class PostService : IPostService
 
     private Post getPost(string slug)
     {
-        return _context.Posts.Where(a=>a.Slug==slug.ToString()).SingleOrDefault();
+        return _context.Posts.SingleOrDefault(a => a.Slug == slug);
     }
+
+    public PostDto CreatePost(CreatePostDto dto)
+{
+    var post = new Post
+    {
+        Id = Guid.NewGuid(),
+        Title = dto.Title,
+        Body = dto.Description,
+        Slug = dto.Title.ToLower().Replace(" ", "-"),
+        CreatedDate = DateTime.UtcNow
+    };
+
+    _context.Posts.Add(post);
+    _context.SaveChanges();
+
+    return post.AsDto();
+}
 }
