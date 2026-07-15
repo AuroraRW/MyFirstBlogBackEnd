@@ -2,6 +2,7 @@ namespace MyFirstBlog.Controllers;
 
 using Microsoft.AspNetCore.Mvc;
 using MyFirstBlog.Dtos;
+using MyFirstBlog.Entities;
 using MyFirstBlog.Services;
 
 [ApiController]
@@ -30,5 +31,19 @@ public class PostsController : ControllerBase {
         }
 
         return post;
+    }
+
+    //Controller checks for valid title then creates a new post from the CreatePostDto in the body
+    //of the request. The post is then returned with a confirmation status code.
+    [HttpPost]
+    public IActionResult Create([FromBody] CreatePostDto dto)
+    {
+        if(string.IsNullOrWhiteSpace(dto.Title))
+        {
+            return BadRequest(new { errors = new[] {"Title cannot be blank "}});
+        }
+
+        PostDto createdPost = _postService.CreatePost(dto);
+        return StatusCode(201, new { post = createdPost });
     }
 }
