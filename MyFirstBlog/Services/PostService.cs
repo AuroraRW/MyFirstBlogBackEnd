@@ -9,6 +9,7 @@ public interface IPostService
 {
     IEnumerable<PostDto> GetPosts();
     PostDto GetPost(String slug);
+    CreatePostResponseDto CreatePost(CreatePostDto dto);
 }
 
 public class PostService : IPostService
@@ -28,6 +29,31 @@ public class PostService : IPostService
     public PostDto GetPost(string slug)
     {
         return getPost(slug).AsDto();
+    }
+
+    public CreatePostResponseDto CreatePost(CreatePostDto dto)
+    {
+        var slug = Regex.Replace(dto.Title.ToLower(), @"[^a-z0-9\s-]", "");
+        slug = Regex.Replace(slug, @"\s+", "-");
+
+        var post = new Post
+        {
+            Id = Guid.NewGuid(),
+            Title = dto.Title,
+            Slug = slug,
+            Body = dto.Description,
+            CreatedDate = DateTime.UtcNow
+        };
+
+        _context.Posts.Add(post);
+        _context.SaveChanges();
+
+        return new CreatePostResponseDto
+        {
+            Title = post.Title,
+            Description = post.Body,
+            Slug = post.Slug
+        };
     }
 
     private Post getPost(string slug)
