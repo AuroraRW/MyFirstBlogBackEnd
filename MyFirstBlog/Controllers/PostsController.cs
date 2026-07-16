@@ -7,28 +7,64 @@ using MyFirstBlog.Services;
 [ApiController]
 [Route("posts")]
 
-public class PostsController : ControllerBase {
+public class PostsController : ControllerBase
+{
     private IPostService _postService;
 
-    public PostsController(IPostService postService) {
+    // Parameterless constructor for testing
+    public PostsController()
+    {
+    }
+
+    public PostsController(IPostService postService)
+    {
         _postService = postService;
     }
 
     // Get /posts
     [HttpGet]
-    public IEnumerable<PostDto> GetPosts() {
+    public IEnumerable<PostDto> GetPosts()
+    {
         return _postService.GetPosts();
     }
 
     // Get /posts/:slug
     [HttpGet("{slug}")]
-    public ActionResult<PostDto> GetPost(string slug) {
+    public ActionResult<PostDto> GetPost(string slug)
+    {
         var post = _postService.GetPost(slug);
 
-        if (post is null) {
+        if (post is null)
+        {
             return NotFound();
         }
 
         return post;
+    }
+
+    // POST /posts
+    [HttpPost]
+    public IActionResult CreatePost([FromBody] CreatePostDto newPost)
+    {
+        // Validation: check if title is blank
+        if (string.IsNullOrWhiteSpace(newPost.Title))
+        {
+            var errorResponse = new
+            {
+                errors = new[] { "Title cannot be blank" }
+            };
+            return BadRequest(errorResponse);
+        }
+
+        // Success: return 201 Created
+        var response = new
+        {
+            post = new
+            {
+                title = newPost.Title,
+                description = newPost.Description
+            }
+        };
+        return Created("", response);
     }
 }
