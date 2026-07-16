@@ -19,6 +19,29 @@ public class PostsController : ControllerBase {
     public IEnumerable<PostDto> GetPosts() {
         return _postService.GetPosts();
     }
+    // Post /posts
+[HttpPost]
+public async Task<IActionResult> CreatePost(CreatePostDto request)
+{
+    if (string.IsNullOrWhiteSpace(request.Title))
+{
+    return BadRequest(new
+    {
+        errors = new[] { "Title cannot be blank" }
+    });
+}
+    var post = await _postService.CreatePost(request);
+
+    return Created($"/posts/{post.Slug}", new
+    {
+        post = new
+        {
+            title = post.Title,
+            description = post.Body,
+            slug = post.Slug
+        }
+    });
+}
 
     // Get /posts/:slug
     [HttpGet("{slug}")]
