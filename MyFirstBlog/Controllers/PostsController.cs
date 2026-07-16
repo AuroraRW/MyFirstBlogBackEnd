@@ -21,7 +21,7 @@ public class PostsController : ControllerBase {
     }
     // Post /posts
 [HttpPost]
-public IActionResult CreatePost(CreatePostDto request)
+public async Task<IActionResult> CreatePost(CreatePostDto request)
 {
     if (string.IsNullOrWhiteSpace(request.Title))
 {
@@ -30,12 +30,15 @@ public IActionResult CreatePost(CreatePostDto request)
         errors = new[] { "Title cannot be blank" }
     });
 }
-    return Created("", new
+    var post = await _postService.CreatePost(request);
+
+    return Created($"/posts/{post.Slug}", new
     {
         post = new
         {
-            title = request.Title,
-            description = request.Description
+            title = post.Title,
+            description = post.Body,
+            slug = post.Slug
         }
     });
 }
