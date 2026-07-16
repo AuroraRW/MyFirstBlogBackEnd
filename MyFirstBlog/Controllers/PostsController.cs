@@ -31,4 +31,15 @@ public class PostsController : ControllerBase {
 
         return post;
     }
+
+    // Post /posts/
+    [HttpPost]
+    public ActionResult<CreatePostResponseDto> CreatePost(CreatePostDto dto) {
+        if (string.IsNullOrWhiteSpace(dto.Title)) {
+            return BadRequest(new { errors = new List<string> { "Title cannot be blank" } });
+        }
+
+        var result = _postService.CreatePost(dto);
+        return Created("", new { post = result });
+    }
 }
